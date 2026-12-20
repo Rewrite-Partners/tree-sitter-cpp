@@ -291,7 +291,10 @@ module.exports = grammar(C, {
           optional($._enum_base_clause),
           optional(field('body', $.enumerator_list)),
         ),
-        field('body', $.enumerator_list),
+        seq(
+          optional($._enum_base_clause),
+          field('body', $.enumerator_list),
+        ),
       ),
       optional($.attribute_specifier),
     )),
@@ -402,7 +405,7 @@ module.exports = grammar(C, {
       $._declaration_specifiers,
       field('declarator', optional(choice($._declarator, $.abstract_reference_declarator))),
       '=',
-      field('default_value', $.expression),
+      field('default_value', choice($.expression, $.initializer_list)),
     ),
 
     variadic_parameter_declaration: $ => seq(
@@ -605,6 +608,7 @@ module.exports = grammar(C, {
     _abstract_declarator: ($, original) => choice(
       original,
       $.abstract_reference_declarator,
+      alias($.qualified_abstract_pointer_declarator, $.qualified_identifier),
     ),
 
     reference_declarator: $ => prec.dynamic(1, prec.right(seq(choice('&', '&&'), $._declarator))),
@@ -1007,7 +1011,7 @@ module.exports = grammar(C, {
     field_expression: $ => seq(
       prec(PREC.FIELD, seq(
         field('argument', $.expression),
-        field('operator', choice('.', '.*', '->')),
+        field('operator', choice('.', '.*', '->', '->*')),
       )),
       field('field', choice(
         prec.dynamic(1, $._field_identifier),
@@ -1091,7 +1095,9 @@ module.exports = grammar(C, {
         field('template_parameters', $.template_parameter_list),
         optional(field('constraint', $.requires_clause)),
       )),
-      optional(field('declarator', $.abstract_function_declarator)),
+      // Only a parameter list and what follows it: a lambda's declarator has no pointer or
+      // reference part, and allowing one makes `delete[] p` read `[]` as a capture list.
+      optional(field('declarator', alias($._function_declarator_seq, $.abstract_function_declarator))),
       field('body', $.compound_statement),
     ),
 
@@ -1269,6 +1275,22 @@ module.exports = grammar(C, {
         $.operator_name,
         $.destructor_name,
         $.pointer_type_declarator,
+      )),
+    ),
+
+    // A pointer to member with no name, as in `using Member = int Class::*;`. It takes the
+    // shape the named form (`int Class::*member`) already has.
+    qualified_abstract_pointer_declarator: $ => seq(
+      field('scope', choice(
+        $._namespace_identifier,
+        $.template_type,
+        $.decltype,
+        alias($.dependent_type_identifier, $.dependent_name),
+      )),
+      '::',
+      field('name', choice(
+        alias($.qualified_abstract_pointer_declarator, $.qualified_identifier),
+        $.abstract_pointer_declarator,
       )),
     ),
 

@@ -3825,6 +3825,15 @@
         {
           "type": "SYMBOL",
           "name": "abstract_reference_declarator"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "qualified_abstract_pointer_declarator"
+          },
+          "named": true,
+          "value": "qualified_identifier"
         }
       ]
     },
@@ -5328,12 +5337,29 @@
                 ]
               },
               {
-                "type": "FIELD",
-                "name": "body",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "enumerator_list"
-                }
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_enum_base_clause"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "body",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "enumerator_list"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -9399,6 +9425,10 @@
                     {
                       "type": "STRING",
                       "value": "->"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "->*"
                     }
                   ]
                 }
@@ -12018,8 +12048,17 @@
           "type": "FIELD",
           "name": "default_value",
           "content": {
-            "type": "SYMBOL",
-            "name": "expression"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "initializer_list"
+              }
+            ]
           }
         }
       ]
@@ -14800,8 +14839,13 @@
               "type": "FIELD",
               "name": "declarator",
               "content": {
-                "type": "SYMBOL",
-                "name": "abstract_function_declarator"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_function_declarator_seq"
+                },
+                "named": true,
+                "value": "abstract_function_declarator"
               }
             },
             {
@@ -16396,6 +16440,67 @@
               {
                 "type": "SYMBOL",
                 "name": "pointer_type_declarator"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "qualified_abstract_pointer_declarator": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "scope",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_namespace_identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "template_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "decltype"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "dependent_type_identifier"
+                },
+                "named": true,
+                "value": "dependent_name"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "::"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "qualified_abstract_pointer_declarator"
+                },
+                "named": true,
+                "value": "qualified_identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "abstract_pointer_declarator"
               }
             ]
           }

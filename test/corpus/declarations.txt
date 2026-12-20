@@ -2338,3 +2338,163 @@ inline constexpr MyEnum operator|(MyEnum bit0, MyEnum bit1) noexcept
         (argument_list
           (identifier))))
     (compound_statement)))
+
+================================================================================
+Braced default arguments
+================================================================================
+
+void f(int a = {});
+auto g(glm::ivec2 at = {0, 0}) -> int;
+struct S {
+  static auto h(const Thing &a = {}) -> int;
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (optional_parameter_declaration
+          (primitive_type)
+          (identifier)
+          (initializer_list)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (optional_parameter_declaration
+          (qualified_identifier
+            (namespace_identifier)
+            (type_identifier))
+          (identifier)
+          (initializer_list
+            (number_literal)
+            (number_literal))))
+      (trailing_return_type
+        (type_descriptor
+          (primitive_type)))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (storage_class_specifier)
+        (placeholder_type_specifier
+          (auto))
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (optional_parameter_declaration
+              (type_qualifier)
+              (type_identifier)
+              (reference_declarator
+                (identifier))
+              (initializer_list)))
+          (trailing_return_type
+            (type_descriptor
+              (primitive_type))))))))
+
+================================================================================
+Pointers to members without a name
+================================================================================
+
+using Quads = std::vector<Vertex> ChunkFaces::*;
+using Row = std::tuple<std::string_view, SiteModel SiteModels::*, Provider>;
+using Deep = int a::b::C::*;
+using Method = void (S::*)(int);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (qualified_identifier
+        (namespace_identifier)
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (type_descriptor
+              (type_identifier)))))
+      (qualified_identifier
+        (namespace_identifier)
+        (abstract_pointer_declarator))))
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (qualified_identifier
+        (namespace_identifier)
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (type_descriptor
+              (qualified_identifier
+                (namespace_identifier)
+                (type_identifier)))
+            (type_descriptor
+              (type_identifier)
+              (qualified_identifier
+                (namespace_identifier)
+                (abstract_pointer_declarator)))
+            (type_descriptor
+              (type_identifier)))))))
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (primitive_type)
+      (qualified_identifier
+        (namespace_identifier)
+        (qualified_identifier
+          (namespace_identifier)
+          (qualified_identifier
+            (namespace_identifier)
+            (abstract_pointer_declarator))))))
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (primitive_type)
+      (abstract_function_declarator
+        (abstract_parenthesized_declarator
+          (qualified_identifier
+            (namespace_identifier)
+            (abstract_pointer_declarator)))
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)))))))
+
+================================================================================
+Unnamed enums with an underlying type
+================================================================================
+
+enum : int { LEFT = 0, RIGHT = 1 };
+struct T {
+  enum : unsigned char { NEAR = 4 };
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (primitive_type)
+    (enumerator_list
+      (enumerator
+        (identifier)
+        (number_literal))
+      (enumerator
+        (identifier)
+        (number_literal))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (enum_specifier
+          (sized_type_specifier
+            (primitive_type))
+          (enumerator_list
+            (enumerator
+              (identifier)
+              (number_literal))))))))
